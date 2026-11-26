@@ -16,8 +16,14 @@ import {
   Sparkles,
 } from "lucide-react";
 import { toast } from "sonner";
+import { resolveAbVariant, type AbVariant } from "@/lib/ab-test";
 import { campaign, isCampaignOpen } from "@/lib/campaign";
-import { identifyInstagram, initAmplitude, track } from "@/lib/amplitude";
+import {
+  identifyInstagram,
+  initAmplitude,
+  setAbVariant,
+  track,
+} from "@/lib/amplitude";
 import { sampleStorybookPages } from "@/lib/storybook";
 import {
   loadUtm,
@@ -111,18 +117,12 @@ function Landing({
           <span className="hero-chip">실제 제작 샘플</span>
           <div className="hero-book">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/demo/moa-sea.webp" alt="MOA 그림책 표지" />
+            <img src="/demo/sample-cover.jpeg" alt="MOA 그림책 표지" />
             <i className="hero-book-spine" aria-hidden />
-            <div className="hero-book-veil" aria-hidden />
-            <div className="hero-book-copy">
-              <small>A STORY OF US</small>
-              <strong>우리라는 계절</strong>
-              <span>민지와 현우의 이야기</span>
-            </div>
           </div>
           <div className="hero-note">
-            <strong>Our story, illustrated.</strong>
-            <span>사진에서 그림으로, 기억에서 이야기로</span>
+            <strong>지우 ♡ 하민</strong>
+            <span>너와 함께한 일상이 더 특별해졌어</span>
           </div>
         </section>
 
@@ -250,15 +250,15 @@ function Landing({
           <div className="sample-art">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src="/demo/moa-cafe.webp"
-              alt="비 오는 날의 카페 그림책 샘플"
+              src="/demo/sample-chapter.jpeg"
+              alt="우리의 일상에 스며든 행복 샘플"
             />
             <span>PREVIEW 01</span>
           </div>
           <div className="sample-info">
             <div>
-              <small>일상 · 연애 3년 차</small>
-              <strong>비가 오면, 우리는</strong>
+              <small>일상 · 지우 & 하민</small>
+              <strong>너와 함께한 일상이 더 특별해졌어</strong>
             </div>
             <span className="round-arrow">
               <ArrowRight size={18} />
@@ -268,9 +268,9 @@ function Landing({
         <div className="sample-quote">
           <span>“</span>
           <p>
-            처음 만났던 날도 비가 왔다.
+            특별한 이벤트가 아니어도
             <br />
-            우산은 하나였고, 우리는 조금 가까워졌다.
+            함께하는 모든 순간이 소중하다
           </p>
         </div>
         <button
@@ -388,7 +388,7 @@ function StoryPreview({
 
       <div className="preview-title">
         <span className="eyebrow">STORY SAMPLE</span>
-        <h1>비가 오면, 우리는</h1>
+        <h1>너와 함께한 일상이 더 특별해졌어</h1>
         <p>실제 제작될 그림책의 일부를 각색한 샘플이에요.</p>
       </div>
 
@@ -396,13 +396,15 @@ function StoryPreview({
         <article className={`reader-page reader-${current.type}`}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={current.image} alt={current.title} />
-          <div className="reader-copy">
-            <small>
-              {current.type === "cover" ? "A STORY OF US" : `PAGE 0${page + 1}`}
-            </small>
-            <strong>{current.title}</strong>
-            <p>{current.body}</p>
-          </div>
+          {current.type !== "full" ? (
+            <div className="reader-copy">
+              <small>
+                {current.type === "cover" ? "A STORY OF US" : `PAGE 0${page + 1}`}
+              </small>
+              <strong>{current.title}</strong>
+              <p>{current.body}</p>
+            </div>
+          ) : null}
         </article>
         <button
           className="reader-nav reader-prev"
@@ -481,11 +483,7 @@ function FreeOffer({
       <section className="offer-body">
         <div className="offer-visual">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/demo/moa-sea.webp" alt="MOA 디지털 그림책" />
-          <div className="offer-visual-copy">
-            <span>A STORY OF US</span>
-            <strong>우리라는 계절</strong>
-          </div>
+          <img src="/demo/sample-cover.jpeg" alt="MOA 디지털 그림책" />
         </div>
 
         <div className="offer-copy">
@@ -536,12 +534,16 @@ function FreeOffer({
 function ApplyForm({
   storageReady,
   utm,
+  variant,
   onBack,
+  onHome,
   onSuccess,
 }: {
   storageReady: boolean;
   utm: UtmParams;
+  variant: AbVariant;
   onBack: () => void;
+  onHome: () => void;
   onSuccess: () => void;
 }) {
   const [instagramId, setInstagramId] = useState("");
@@ -550,15 +552,80 @@ function ApplyForm({
   const cleaned = instagramId.trim().replace(/^@/, "");
   const valid =
     cleaned.length >= 2 && /^[a-zA-Z0-9._]+$/.test(cleaned) && consent;
+  const isFlipped = variant === "b";
+
+  useEffect(() => {
+    if (!isFlipped) return;
+    toast.custom(
+      (id) => (
+        <div className="moa-hook-toast">
+          <div className="moa-hook-toast-art" aria-hidden>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/demo/sample-cover.jpeg" alt="" />
+          </div>
+          <div className="moa-hook-toast-copy">
+            <strong>아직 샘플을 안 보셨나요?</strong>
+            <p>실제 제작 샘플 한 장만 넘겨보고 와도 괜찮아요</p>
+            <button
+              type="button"
+              className="moa-hook-toast-cta"
+              onClick={() => {
+                track("sample_cta_clicked", { source: "apply_toast" });
+                toast.dismiss(id);
+                onHome();
+              }}
+            >
+              제작 샘플 보러가기
+              <ChevronRight size={15} />
+            </button>
+          </div>
+          <button
+            type="button"
+            className="moa-hook-toast-close"
+            aria-label="닫기"
+            onClick={() => toast.dismiss(id)}
+          >
+            ×
+          </button>
+        </div>
+      ),
+      {
+        id: "ab-b-sample-hook",
+        duration: 10000,
+      },
+    );
+    return () => {
+      toast.dismiss("ab-b-sample-hook");
+    };
+    // 진입 시 1회만 — onHome 참조 변경으로 재노출되지 않게
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isFlipped]);
 
   return (
     <main className="moa-apply">
       <header className="sub-header">
-        <button className="icon-button" aria-label="이전" onClick={onBack}>
-          <ArrowLeft size={21} />
-        </button>
+        {isFlipped ? (
+          <span className="step-count" aria-hidden />
+        ) : (
+          <button className="icon-button" aria-label="이전" onClick={onBack}>
+            <ArrowLeft size={21} />
+          </button>
+        )}
         <MoaLogo size="sm" />
-        <span className="step-count" />
+        {isFlipped ? (
+          <button
+            type="button"
+            className="apply-home-chip"
+            onClick={() => {
+              track("sample_cta_clicked", { source: "apply_header" });
+              onHome();
+            }}
+          >
+            제작 샘플
+          </button>
+        ) : (
+          <span className="step-count" aria-hidden />
+        )}
       </header>
       <section className="apply-body">
         <div className="offer-copy">
@@ -571,6 +638,18 @@ function ApplyForm({
           <p className="offer-desc">
             선정 결과와 제작 안내는 DM으로 전해드릴 수 있어요.
           </p>
+          {isFlipped ? (
+            <button
+              type="button"
+              className="apply-sample-link"
+              onClick={() => {
+                track("sample_cta_clicked", { source: "apply_body" });
+                onHome();
+              }}
+            >
+              제작 샘플 보러가기 <ChevronRight size={16} />
+            </button>
+          ) : null}
         </div>
 
         <form
@@ -590,6 +669,7 @@ function ApplyForm({
                     consent_version: campaign.consentVersion,
                     utm_source: utm.utm_source,
                     utm_campaign: utm.utm_campaign,
+                    ab_variant: variant,
                   }),
                 });
                 if (!res.ok) {
@@ -731,13 +811,22 @@ export default function MoaApp({
   amplitudeApiKey?: string;
   storageReady?: boolean;
 }) {
-  const [screen, setScreen] = useState<Screen>("landing");
-  const [offerBackTo, setOfferBackTo] = useState<"landing" | "preview">("landing");
+  const [variant, setVariant] = useState<AbVariant | null>(null);
+  const [screen, setScreen] = useState<Screen | null>(null);
+  const [offerBackTo, setOfferBackTo] = useState<"landing" | "preview">(
+    "landing",
+  );
   const [utm, setUtm] = useState<UtmParams>({});
   const campaignOpen = isCampaignOpen();
 
   useEffect(() => {
     initAmplitude(amplitudeApiKey);
+    const assigned = resolveAbVariant(window.location.search);
+    setAbVariant(assigned);
+    setVariant(assigned);
+    setScreen(assigned === "b" ? "apply" : "landing");
+    track("ab_assigned", { ab_variant: assigned });
+
     const fromUrl = readUtmFromSearch(window.location.search);
     if (Object.keys(fromUrl).length) {
       persistUtm(fromUrl);
@@ -748,14 +837,24 @@ export default function MoaApp({
   }, [amplitudeApiKey]);
 
   useEffect(() => {
+    if (!screen || !variant) return;
     if (screen === "landing") track("landing_view");
     if (screen === "preview") track("onboarding_started");
-  }, [screen]);
+    if (screen === "apply") track("apply_view");
+  }, [screen, variant]);
 
   const goOffer = (from: "landing" | "preview") => {
     setOfferBackTo(from);
     setScreen("offer");
   };
+
+  if (!variant || !screen) {
+    return (
+      <div className="site-shell">
+        <div className="phone-shell" />
+      </div>
+    );
+  }
 
   return (
     <div className="site-shell">
@@ -789,7 +888,9 @@ export default function MoaApp({
           <ApplyForm
             storageReady={storageReady}
             utm={utm}
-            onBack={() => setScreen("offer")}
+            variant={variant}
+            onBack={() => setScreen(variant === "b" ? "landing" : "offer")}
+            onHome={() => setScreen("landing")}
             onSuccess={() => setScreen("success")}
           />
         ) : null}

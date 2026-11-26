@@ -20,7 +20,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="ko" className="h-full" suppressHydrationWarning>
       <head>
-        <link rel="stylesheet" href="/prototype.css?v=moa-input-16" />
+        <link rel="stylesheet" href="/prototype.css?v=moa-hook-toast-3" />
       </head>
       <body className="min-h-dvh">
         <Providers>{children}</Providers>

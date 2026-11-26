@@ -9,7 +9,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
     <ThemeProvider forcedTheme="light" enableSystem={false} attribute="class">
       <StoryProvider>
         {children}
-        <Toaster position="top-center" />
+        <Toaster position="bottom-center" />
       </StoryProvider>
     </ThemeProvider>
   );

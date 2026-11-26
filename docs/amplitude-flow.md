@@ -5,18 +5,40 @@
 
 ---
 
+## A/B 테스트
+
+| Variant | 첫 화면 | 설명 |
+|---|---|---|
+| `a` | `landing` | 기존 퍼널 (랜딩 → 샘플/신청) |
+| `b` | `apply` | 뒤집힌 퍼널 (신청 먼저 → 샘플은 CTA로) |
+
+- 배정: `sessionStorage` (`moa.ab_variant`), 50/50
+- 강제: `?ab=a` / `?ab=b`
+- 모든 이벤트에 `ab_variant` 자동 포함
+- Identify user property: `ab_variant`
+
+```
+A: landing → preview/offer → apply → success
+B: apply ──(제작 샘플 보러가기)──► landing → …
+```
+
+---
+
 ## 유저 플로우
 
 ```
 landing
   ├─ 그림책 미리보기 → preview → offer → apply → success
   └─ 무료 제작 신청하기 → offer → apply → success
+
+apply (B first)
+  └─ 제작 샘플 보러가기 → landing
 ```
 
 | Screen | 화면 |
 |---|---|
 | `landing` | 랜딩 |
-| `preview` | 그림책 미리보기 (표지 + 스프레드) |
+| `preview` | 그림책 미리보기 |
 | `offer` | 무료 제작 안내 |
 | `apply` | 인스타그램 아이디 신청 |
 | `success` | 신청 완료 |
@@ -25,55 +47,44 @@ landing
 
 ## 이벤트 목록
 
-| 이벤트 | 언제 | 프로퍼티 |
+공통 프로퍼티: `ab_variant` (`a` \| `b`)
+
+| 이벤트 | 언제 | 추가 프로퍼티 |
 |---|---|---|
+| `ab_assigned` | 세션 첫 배정 | `ab_variant` |
 | `landing_view` | 랜딩 진입 | — |
-| `hero_cta_clicked` | 랜딩 CTA 클릭 | `source`: `header` \| `primary` |
+| `apply_view` | 신청 화면 진입 | — |
+| `hero_cta_clicked` | 랜딩 CTA 클릭 | `source` |
 | `onboarding_started` | 그림책 미리보기 진입 | — |
-| `storybook_preview_viewed` | 미리보기 페이지 볼 때 | `page`: `1`~`4` |
-| `free_application_clicked` | 무료 제작 CTA 클릭 | `source`: `landing` \| `landing_secondary` \| `preview` \| `offer` |
+| `storybook_preview_viewed` | 미리보기 페이지 | `page` |
+| `free_application_clicked` | 무료 제작 CTA | `source` |
+| `sample_cta_clicked` | B 신청→홈(샘플) CTA | `source`: `apply_header` \| `apply_body` \| `apply_toast` |
 | `application_completed` | 인스타 신청 완료 | `instagram_id` |
-
-### CTA `source` 상세
-
-| source | 위치 |
-|---|---|
-| `header` | 랜딩 상단 「무료 체험하기」 |
-| `primary` | 랜딩 히어로 「그림책 미리보기」 |
-| `landing` | 랜딩 하단 이벤트 패널 「무료 제작 신청하기」 |
-| `landing_secondary` | 랜딩 「무료 제작 신청하기」 보조 버튼 |
-| `preview` | 미리보기 마지막 장 「무료 제작 신청하기」 |
-| `offer` | 무료 제작 안내 화면 CTA |
 
 ---
 
 ## Identify (유저 프로퍼티)
 
-신청 완료 시:
-
-1. `setUserId("ig:{instagram_id}")`
-2. User property `instagram_id` = 신청한 인스타 아이디
+1. 배정 시: `ab_variant`
+2. 신청 완료 시: `setUserId("ig:{instagram_id}")` + `instagram_id` + `ab_variant`
 
 ---
 
 ## 전환율 보는 법 (권장)
 
-1. **랜딩 → 체험 시작**  
-   `landing_view` → `onboarding_started` 또는 `hero_cta_clicked`
+1. **A 전환**  
+   `landing_view` → `application_completed` where `ab_variant = a`
 
-2. **체험 → 무료 제작 관심**  
-   `storybook_preview_viewed` → `free_application_clicked`
+2. **B 전환**  
+   `apply_view` → `application_completed` where `ab_variant = b`
 
-3. **관심 → 신청 완료**  
-   `free_application_clicked` → `application_completed`
-
-4. **최종 전환**  
-   `landing_view` → `application_completed`
+3. **B가 샘플을 보고 신청했는지**  
+   `sample_cta_clicked` → `landing_view` → `application_completed` (같은 `ab_variant = b`)
 
 ---
 
 ## 참고
 
-- Autocapture: 세션만 ON (`pageViews` / `elementInteractions` OFF)
-- UTM은 `sessionStorage`에 보관 후 신청 API에 전달 (Amplitude 이벤트에는 미포함)
-- Supabase 미연결이어도 `application_completed` + `instagram_id`는 클라이언트에서 바로 전송
+- Autocapture: 세션만 ON
+- UTM은 `sessionStorage` 후 신청 API에 전달
+- Supabase 미연결이어도 `application_completed` + `instagram_id`는 클라이언트 전송

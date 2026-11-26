@@ -1,39 +1,25 @@
 export type StoryPage = {
   id: string;
-  type: "cover" | "story" | "quote" | "ending";
+  type: "cover" | "story" | "quote" | "ending" | "full";
   title: string;
   body: string;
   image: string;
 };
 
-/** Fixed sample picture book for ads demo — no personalization required. */
+/** Real production samples — full pages already designed in the artwork. */
 export const sampleStorybookPages: StoryPage[] = [
   {
     id: "cover",
-    type: "cover",
-    title: "비가 오면, 우리는",
-    body: "수아와 도윤의 세 번째 계절",
-    image: "/demo/moa-cafe.webp",
+    type: "full",
+    title: "너와 함께한 일상이 더 특별해졌어",
+    body: "지우와 하민의 이야기",
+    image: "/demo/sample-cover.jpeg",
   },
   {
-    id: "story",
-    type: "story",
-    title: "처음 만난 날도 비가 왔다.",
-    body: "우산은 하나였고, 우리는 조금 가까워졌다. 도윤은 수아가 비 오는 날을 싫어한다고 생각했지만, 사실 수아는 그날 이후 비를 기다리게 되었다.",
-    image: "/demo/moa-cafe.webp",
-  },
-  {
-    id: "quote",
-    type: "quote",
-    title: "함께 걷는 속도를 배운다는 것",
-    body: "빠르지도 느리지도 않게. 서로의 걸음에 맞춰 걷는 일이 사랑과 닮아 있었다.",
-    image: "/demo/moa-sea.webp",
-  },
-  {
-    id: "ending",
-    type: "ending",
-    title: "우리의 다음 장면도 함께",
-    body: "평범한 날들이 모여 두 사람만의 한 권이 됩니다.",
-    image: "/demo/moa-sea.webp",
+    id: "chapter",
+    type: "full",
+    title: "우리의 일상에 스며든 행복",
+    body: "CHAPTER 07 — 함께하는 모든 순간이 소중하다",
+    image: "/demo/sample-chapter.jpeg",
   },
 ];
