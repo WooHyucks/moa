@@ -2,9 +2,12 @@ export type AbVariant = "a" | "b";
 
 const STORAGE_KEY = "moa.ab_variant";
 
-/** A = landing first, B = apply first (flipped funnel). */
+/**
+ * Current experiment: B-only (apply first).
+ * Debug override still works via `?ab=a` / `?ab=b`.
+ */
 export function resolveAbVariant(search = ""): AbVariant {
-  if (typeof window === "undefined") return "a";
+  if (typeof window === "undefined") return "b";
 
   const forced = new URLSearchParams(search).get("ab")?.toLowerCase();
   if (forced === "a" || forced === "b") {
@@ -12,12 +15,8 @@ export function resolveAbVariant(search = ""): AbVariant {
     return forced;
   }
 
-  const saved = window.sessionStorage.getItem(STORAGE_KEY);
-  if (saved === "a" || saved === "b") return saved;
-
-  const assigned: AbVariant = Math.random() < 0.5 ? "a" : "b";
-  window.sessionStorage.setItem(STORAGE_KEY, assigned);
-  return assigned;
+  window.sessionStorage.setItem(STORAGE_KEY, "b");
+  return "b";
 }
 
 export function loadAbVariant(): AbVariant | null {

@@ -636,7 +636,7 @@ function ApplyForm({
             인스타그램을 남겨주세요
           </h2>
           <p className="offer-desc">
-            선정 결과와 제작 안내는 DM으로 전해드릴 수 있어요.
+            전자책 선정 결과와 제작 안내는 DM으로 전해드릴 수 있어요.
           </p>
           {isFlipped ? (
             <button

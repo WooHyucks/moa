@@ -9,16 +9,15 @@
 
 | Variant | 첫 화면 | 설명 |
 |---|---|---|
-| `a` | `landing` | 기존 퍼널 (랜딩 → 샘플/신청) |
-| `b` | `apply` | 뒤집힌 퍼널 (신청 먼저 → 샘플은 CTA로) |
+| `b` | `apply` | **현재 실험 (전원 B)** — 신청 먼저 → 샘플은 CTA로 |
+| `a` | `landing` | 기존 퍼널 (디버그용 `?ab=a`만) |
 
-- 배정: `sessionStorage` (`moa.ab_variant`), 50/50
-- 강제: `?ab=a` / `?ab=b`
+- 배정: **전원 `b`** (`sessionStorage` `moa.ab_variant`에 고정)
+- 디버그: `?ab=a` / `?ab=b`
 - 모든 이벤트에 `ab_variant` 자동 포함
 - Identify user property: `ab_variant`
 
 ```
-A: landing → preview/offer → apply → success
 B: apply ──(제작 샘플 보러가기)──► landing → …
 ```
 

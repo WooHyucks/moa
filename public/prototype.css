@@ -3316,6 +3316,30 @@
   white-space: nowrap;
 }
 
+.apply-ebook-note {
+  margin-top: 14px;
+  padding: 12px 13px;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  border-radius: 14px;
+  background: #fff1f2;
+  color: #5f5a58;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.apply-ebook-note svg {
+  flex: none;
+  margin-top: 1px;
+  color: #ff5c68;
+}
+
+.apply-ebook-note b {
+  color: #1c1b1b;
+  font-weight: 750;
+}
+
 .apply-sample-link {
   margin-top: 14px;
   display: inline-flex;
